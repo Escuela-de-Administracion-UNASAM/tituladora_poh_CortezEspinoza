@@ -1,4 +1,4 @@
-# tituladora_oph_CortezEspinoza
+# tituladora_poh_CortezEspinoza
 
 [Abrir la tituladora en línea](https://escuela-de-administracion-unasam.github.io/tituladora_oph_CortezEspinoza/)
 
