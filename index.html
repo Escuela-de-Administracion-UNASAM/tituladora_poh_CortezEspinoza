@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InvestigaciónPro — Herramienta Unificada</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --success: #22c55e;
+      --input-bg: #0f172a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      color: var(--accent);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #334155; }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+    .output-block {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+    .output-header h3 {
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+    .output-content {
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .code-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      background: #020617;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      overflow-x: auto;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--success);
+      color: #052e16;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      font-size: 0.9rem;
+    }
+    .toast.show { opacity: 1; }
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .style-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin: 0;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+      background: var(--input-bg);
+      transition: transform .18s, border-color .18s, box-shadow .18s;
+      color: var(--text);
+    }
+    .style-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .style-card:has(input:checked) {
+      border: 2px solid var(--accent);
+      padding: 15px;
+      box-shadow: 0 0 0 3px #38bdf825;
+      background: #163149;
+    }
+    .style-card input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      position: absolute;
+      right: 12px;
+      top: 12px;
+    }
+    .style-card strong { font-size: 1rem; padding-right: 18px; }
+    .style-card span { color: var(--muted); font-weight: 400; font-size: .85rem; }
+    .style-card .selected-tag { display: none; color: var(--accent); font-weight: 700; font-size: .75rem; }
+    .style-card:has(input:checked) .selected-tag { display: block; }
+    .style-preview {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--input-bg);
+      margin: 12px 0;
+    }
+    .style-preview h3 { color: var(--accent); font-size: 1rem; margin-bottom: 8px; }
+    .style-preview p { margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .style-preview small { color: var(--muted); }
+    .compare-row { border-top: 1px solid var(--border); padding: 10px 0; overflow-wrap: anywhere; }
+    .compare-row b { color: var(--accent); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>InvestigaciónPro</h1>
+      <p>Herramienta unificada para matriz, títulos y ecuaciones de búsqueda</p>
+    </header>
+
+    <div class="card">
+      <h2>1. Datos base y redacción metodológica</h2>
+      <div class="grid-2">
+        <div style="grid-column:1/-1">
+          <label>Estilo de redacción metodológica</label>
+          <div class="style-grid" role="radiogroup" aria-label="Estilo metodológico">
+            <label class="style-card"><input type="radio" name="estilo" value="general" checked><strong>General</strong><span>Relación entre variables</span><span class="selected-tag">✓ Seleccionado</span></label>
+            <label class="style-card"><input type="radio" name="estilo" value="vara"><strong>Arístides Vara Horna</strong><span>¿Qué relación existe…?</span><span class="selected-tag">✓ Seleccionado</span></label>
+            <label class="style-card"><input type="radio" name="estilo" value="villanueva"><strong>Luis Villanueva</strong><span>¿Cuál es la relación…?</span><span class="selected-tag">✓ Seleccionado</span></label>
+            <label class="style-card"><input type="radio" name="estilo" value="sampieri"><strong>Hernández Sampieri</strong><span>¿Qué asociación existe…?</span><span class="selected-tag">✓ Seleccionado</span></label>
+          </div>
+          <div class="style-preview" aria-live="polite">
+            <h3 id="preview-title">Vista previa del estilo</h3>
+            <small>Problema general</small><p id="preview-pg"></p>
+            <small>Objetivo general</small><p id="preview-og"></p>
+            <small>Hipótesis general</small><p id="preview-hg"></p>
+            <button type="button" class="btn btn-secondary btn-sm" id="compare-btn" aria-expanded="false">Comparar estilos</button>
+            <div id="style-compare" hidden></div>
+          </div>
+          <div class="hint">Plantillas orientativas para nivel correlacional.</div>
+        </div>
+
+        <div>
+          <label for="nivel">Nivel de investigación</label>
+          <select id="nivel" onchange="actualizarLabelsNivel()">
+            <option value="correlacional">Correlacional (relación)</option>
+            <option value="explicativo">Explicativo / Causal (influencia)</option>
+            <option value="multivariado">Multivariado (múltiples VI → VD)</option>
+            <option value="comparativo">Comparativo (diferencias)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="poblacion">Población / Unidad de análisis</label>
+          <input type="text" id="poblacion" placeholder="Ej: clientes de tiendas minoristas" />
+        </div>
+
+        <div>
+          <label for="organizacion">Organización</label>
+          <input type="text" id="organizacion" placeholder="Ej: VLTN Sneaker Store" />
+        </div>
+
+        <div>
+          <label for="ciudad">Ciudad</label>
+          <input type="text" id="ciudad" placeholder="Ej: Huaraz" />
+        </div>
+
+        <div>
+          <label for="v1" id="label-v1">Variable 1 / Independiente (VI)</label>
+          <input type="text" id="v1" placeholder="Ej: calidad de servicio" />
+          <div class="hint" id="hint-v1">Variable independiente principal.</div>
+        </div>
+
+        <div>
+          <label for="v2">Variable 2 / Dependiente (VD)</label>
+          <input type="text" id="v2" placeholder="Ej: satisfacción del cliente" />
+        </div>
+
+        <div>
+          <label for="anio">Año / Periodo</label>
+          <input type="text" id="anio" placeholder="Ej: 2026" />
+        </div>
+
+        <div>
+          <label for="dimensiones">Dimensiones opcionales (separadas por coma)</label>
+          <input type="text" id="dimensiones" placeholder="Ej: fiabilidad, capacidad de respuesta, empatía" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" onclick="generarTodo()">Generar todo</button>
+        <button class="btn btn-secondary" onclick="cargarEjemplo()">Cargar ejemplo</button>
+        <button class="btn btn-secondary" onclick="copiarTodo()">Copiar todo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Matriz de consistencia</h2>
+      <div id="matriz-resultados" style="display: none;">
+        <h3 id="estilo-result" style="color:var(--accent);margin-bottom:12px"></h3>
+        <div class="output-block">
+          <div class="output-header">
+            <h3>Problema General y Específicos</h3>
+            <button class="btn btn-secondary btn-sm" onclick="copiarTexto('out-problemas')">Copiar</button>
+          </div>
+          <div id="out-problemas" class="output-content"></div>
+        </div>
+        <div class="output-block">
+          <div class="output-header">
+            <h3>Objetivo General y Específicos</h3>
+            <button class="btn btn-secondary btn-sm" onclick="copiarTexto('out-objetivos')">Copiar</button>
+          </div>
+          <div id="out-objetivos" class="output-content"></div>
+        </div>
+        <div class="output-block">
+          <div class="output-header">
+            <h3>Hipótesis (General, Nula, Alternativa y Específicas)</h3>
+            <button class="btn btn-secondary btn-sm" onclick="copiarTexto('out-hipotesis')">Copiar</button>
+          </div>
+          <div id="out-hipotesis" class="output-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Propuestas de títulos</h2>
+      <div class="grid-2">
+        <div>
+          <label for="tipo-titulo">Orientación del título</label>
+          <select id="tipo-titulo" onchange="generarTitulos()">
+            <option value="todos">Mostrar todas las formulaciones</option>
+            <option value="academico">Académico y directo</option>
+            <option value="relacional">Centrado en la relación / asociación</option>
+            <option value="contextual">Con contexto y periodo</option>
+          </select>
+        </div>
+        <div>
+          <label for="incluir-contexto">Contexto en el título</label>
+          <select id="incluir-contexto" onchange="generarTitulos()">
+            <option value="completo">Incluir población, organización, ciudad y año</option>
+            <option value="org-ciudad">Incluir organización, ciudad y año</option>
+            <option value="no">Omitir contexto</option>
+          </select>
+        </div>
+      </div>
+      <div id="titulos-resultados" class="output-block" style="display:none">
+        <div class="output-header">
+          <h3>Títulos sugeridos</h3>
+          <button class="btn btn-secondary btn-sm" onclick="copiarTexto('out-titulos')">Copiar</button>
+        </div>
+        <div id="out-titulos" class="output-content"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Ecuaciones de búsqueda</h2>
+      <div class="grid-2">
+        <div>
+          <label for="kw-v1">Término principal 1 y sinónimos (separados por coma)</label>
+          <input type="text" id="kw-v1" placeholder="Ej: WACC, weighted average cost of capital" />
+        </div>
+        <div>
+          <label for="kw-v2">Término principal 2 y sinónimos (separados por coma)</label>
+          <input type="text" id="kw-v2" placeholder="Ej: firm value, corporate valuation" />
+        </div>
+        <div>
+          <label for="kw-ctx">Contexto / País / Sector (opcional)</label>
+          <input type="text" id="kw-ctx" placeholder="Ej: Peru, Latin America" />
+        </div>
+        <div class="grid-2" style="gap: 10px;">
+          <div>
+            <label for="year-from">Año desde</label>
+            <input type="number" id="year-from" value="2020" min="1990" max="2030" />
+          </div>
+          <div>
+            <label for="year-to">Año hasta</label>
+            <input type="number" id="year-to" value="2026" min="1990" max="2030" />
+          </div>
+        </div>
+      </div>
+      <div id="ecuaciones-resultados" style="display: none;">
+        <div class="output-block">
+          <div class="output-header"><h3>Scopus</h3><button class="btn btn-secondary btn-sm" onclick="copiarTexto('eq-scopus')">Copiar</button></div>
+          <div id="eq-scopus" class="output-content code-box"></div>
+        </div>
+        <div class="output-block">
+          <div class="output-header"><h3>ScienceDirect</h3><button class="btn btn-secondary btn-sm" onclick="copiarTexto('eq-sd')">Copiar</button></div>
+          <div id="eq-sd" class="output-content code-box"></div>
+        </div>
+        <div class="output-block">
+          <div class="output-header"><h3>Web of Science (WoS)</h3><button class="btn btn-secondary btn-sm" onclick="copiarTexto('eq-wos')">Copiar</button></div>
+          <div id="eq-wos" class="output-content code-box"></div>
+        </div>
+        <div class="output-block">
+          <div class="output-header"><h3>SciELO / Redalyc</h3><button class="btn btn-secondary btn-sm" onclick="copiarTexto('eq-scielo')">Copiar</button></div>
+          <div id="eq-scielo" class="output-content code-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">¡Copiado al portapapeles!</div>
+
+  <script>
+    const styleNames = {
+      general: 'General',
+      vara: 'Arístides Vara Horna',
+      villanueva: 'Luis Villanueva',
+      sampieri: 'Hernández Sampieri'
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function copiarTexto(id) {
+      const txt = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(txt).then(() => showToast('¡Copiado al portapapeles!'));
+    }
+
+    function actualizarLabelsNivel() {
+      const nivel = document.getElementById('nivel').value;
+      const lbl = document.getElementById('label-v1');
+      const hint = document.getElementById('hint-v1');
+      const v1 = document.getElementById('v1');
+      if (nivel === 'multivariado') {
+        lbl.textContent = 'Variables Independientes — VI (separadas por coma)';
+        hint.textContent = 'Ingresa 2 o más VI separadas por coma.';
+        v1.placeholder = 'Ej: calidad de servicio, precio percibido, marketing digital';
+      } else {
+        lbl.textContent = 'Variable 1 / Independiente (VI)';
+        hint.textContent = 'Variable independiente principal.';
+        v1.placeholder = 'Ej: calidad de servicio';
+      }
+      refreshPreview();
+    }
+
+    function construirContexto() {
+      const pob = document.getElementById('poblacion').value.trim() || '[población]';
+      const org = document.getElementById('organizacion').value.trim() || '[organización]';
+      const ciudad = document.getElementById('ciudad').value.trim() || '[ciudad]';
+      const anio = document.getElementById('anio').value.trim() || '2026';
+      return `en ${pob} de ${org}, ${ciudad}, ${anio}`;
+    }
+
+    function previewTemplate(style) {
+      const a = document.getElementById('v1').value.trim() || '[Variable 1]';
+      const b = document.getElementById('v2').value.trim() || '[Variable 2]';
+      const ctx = construirContexto();
+      const forms = {
+        general: [`¿En qué medida se relaciona ${a} con ${b} ${ctx}?`, `Determinar la relación entre ${a} y ${b} ${ctx}.`, `Existe una relación significativa entre ${a} y ${b} ${ctx}.`],
+        vara: [`¿Qué relación existe entre ${a} y ${b} ${ctx}?`, `Determinar la relación entre ${a} y ${b} ${ctx}.`, `Existe relación significativa entre ${a} y ${b} ${ctx}.`],
+        villanueva: [`¿Cuál es la relación entre ${a} y ${b} ${ctx}?`, `Establecer la relación entre ${a} y ${b} ${ctx}.`, `Existe una relación significativa entre ${a} y ${b} ${ctx}.`],
+        sampieri: [`¿Qué asociación existe entre ${a} y ${b} ${ctx}?`, `Analizar la asociación entre ${a} y ${b} ${ctx}.`, `Existe una asociación estadísticamente significativa entre ${a} y ${b} ${ctx}.`]
+      };
+      return forms[style];
+    }
+
+    function refreshPreview() {
+      const style = document.querySelector('input[name="estilo"]:checked').value;
+      const correl = document.getElementById('nivel').value === 'correlacional';
+      document.getElementById('preview-title').textContent = 'Vista previa · ' + styleNames[style];
+      const preview = previewTemplate(style);
+      ['preview-pg', 'preview-og', 'preview-hg'].forEach((id, i) => {
+        document.getElementById(id).textContent = correl
+          ? preview[i]
+          : 'Vista previa disponible para el nivel correlacional.';
+      });
+      const compare = document.getElementById('style-compare');
+      compare.replaceChildren();
+      if (correl && !compare.hidden) {
+        Object.keys(styleNames).forEach(k => {
+          const row = document.createElement('div');
+          row.className = 'compare-row';
+          const title = document.createElement('b');
+          title.textContent = styleNames[k];
+          row.append(title);
+          previewTemplate(k).forEach((v, i) => {
+            const p = document.createElement('p');
+            p.textContent = ['PG: ', 'OG: ', 'HG: '][i] + v;
+            row.append(p);
+          });
+          compare.append(row);
+        });
+      }
+      document.getElementById('compare-btn').disabled = !correl;
+    }
+
+    function listarConY(arr) {
+      if (arr.length === 0) return '[Variables Independientes]';
+      if (arr.length === 1) return arr[0];
+      if (arr.length === 2) return `${arr[0]} y ${arr[1]}`;
+      return arr.slice(0, -1).join(', ') + ' y ' + arr[arr.length - 1];
+    }
+
+    function generarMatriz() {
+      refreshPreview();
+      const nivel = document.getElementById('nivel').value;
+      const v1Raw = document.getElementById('v1').value.trim();
+      const v1 = v1Raw || '[Variable 1]';
+      const v2 = document.getElementById('v2').value.trim() || '[Variable 2]';
+      const dims = document.getElementById('dimensiones').value.split(',').map(s => s.trim()).filter(Boolean);
+      const ctx = construirContexto();
+
+      let pg = '', og = '', hg = '', h0 = '', h1 = '';
+      let pe = [], oe = [], he = [];
+
+      if (nivel === 'multivariado') {
+        const vis = v1Raw ? v1Raw.split(',').map(s => s.trim()).filter(Boolean) : ['[VI 1]', '[VI 2]'];
+        const listaVI = listarConY(vis);
+        pg = `¿En qué medida influyen conjuntamente ${listaVI} sobre ${v2} ${ctx}?`;
+        og = `Determinar el efecto conjunto de ${listaVI} sobre ${v2} ${ctx}.`;
+        hg = `Las variables ${listaVI} influyen conjuntamente de manera significativa en ${v2} ${ctx}.`;
+        h0 = `Las variables ${listaVI} no influyen conjuntamente de manera significativa en ${v2} ${ctx}.`;
+        h1 = hg;
+        let idx = 1;
+        vis.forEach(vi => {
+          pe.push(`PE${idx}: ¿En qué medida influye ${vi} en ${v2} ${ctx}?`);
+          oe.push(`OE${idx}: Determinar la influencia individual de ${vi} en ${v2} ${ctx}.`);
+          he.push(`HE${idx}: La variable ${vi} influye significativamente en ${v2} ${ctx}.`);
+          idx++;
+        });
+        dims.forEach(d => {
+          pe.push(`PE${idx}: ¿En qué medida se relaciona la dimensión ${d} con ${v2} ${ctx}?`);
+          oe.push(`OE${idx}: Analizar el efecto de la dimensión ${d} en ${v2} ${ctx}.`);
+          he.push(`HE${idx}: La dimensión ${d} tiene un efecto significativo en ${v2} ${ctx}.`);
+          idx++;
+        });
+      } else if (nivel === 'correlacional') {
+        pg = `¿En qué medida se relaciona ${v1} con ${v2} ${ctx}?`;
+        og = `Determinar la relación entre ${v1} y ${v2} ${ctx}.`;
+        hg = `Existe una relación significativa entre ${v1} y ${v2} ${ctx}.`;
+        h0 = `No existe una relación significativa entre ${v1} y ${v2} ${ctx}.`;
+        h1 = hg;
+        dims.forEach((d, i) => {
+          pe.push(`PE${i+1}: ¿En qué medida se relaciona la dimensión ${d} con ${v2} ${ctx}?`);
+          oe.push(`OE${i+1}: Determinar la relación entre la dimensión ${d} y ${v2} ${ctx}.`);
+          he.push(`HE${i+1}: Existe una relación significativa entre la dimensión ${d} y ${v2} ${ctx}.`);
+        });
+      } else if (nivel === 'explicativo') {
+        pg = `¿De qué manera influye ${v1} en ${v2} ${ctx}?`;
+        og = `Determinar la influencia de ${v1} en ${v2} ${ctx}.`;
+        hg = `La variable ${v1} influye significativamente en ${v2} ${ctx}.`;
+        h0 = `La variable ${v1} no influye significativamente en ${v2} ${ctx}.`;
+        h1 = hg;
+        dims.forEach((d, i) => {
+          pe.push(`PE${i+1}: ¿De qué manera influye la dimensión ${d} en ${v2} ${ctx}?`);
+          oe.push(`OE${i+1}: Determinar la influencia de la dimensión ${d} en ${v2} ${ctx}.`);
+          he.push(`HE${i+1}: La dimensión ${d} influye significativamente en ${v2} ${ctx}.`);
+        });
+      } else {
+        pg = `¿Existen diferencias significativas en ${v2} según ${v1} ${ctx}?`;
+        og = `Comparar los niveles de ${v2} según ${v1} ${ctx}.`;
+        hg = `Existen diferencias significativas en ${v2} según ${v1} ${ctx}.`;
+        h0 = `No existen diferencias significativas en ${v2} según ${v1} ${ctx}.`;
+        h1 = hg;
+        dims.forEach((d, i) => {
+          pe.push(`PE${i+1}: ¿Existen diferencias significativas en ${v2} respecto a ${d} ${ctx}?`);
+          oe.push(`OE${i+1}: Comparar ${v2} respecto a ${d} ${ctx}.`);
+          he.push(`HE${i+1}: Existen diferencias significativas en ${v2} respecto a ${d} ${ctx}.`);
+        });
+      }
+
+      const estilo = document.querySelector('input[name="estilo"]:checked').value;
+      if (nivel === 'correlacional' && estilo !== 'general') {
+        const templates = {
+          vara: ['¿Qué relación existe entre ', ' y ', 'Determinar la relación entre ', 'Existe relación significativa entre ', 'No existe relación significativa entre '],
+          villanueva: ['¿Cuál es la relación entre ', ' y ', 'Establecer la relación entre ', 'Existe una relación significativa entre ', 'No existe una relación significativa entre '],
+          sampieri: ['¿Qué asociación existe entre ', ' y ', 'Analizar la asociación entre ', 'Existe una asociación estadísticamente significativa entre ', 'No existe una asociación estadísticamente significativa entre ']
+        };
+        const [q1, q2, verb, hPos, hNeg] = templates[estilo];
+        pg = `${q1}${v1}${q2}${v2} ${ctx}?`;
+        og = `${verb}${v1} y ${v2} ${ctx}.`;
+        hg = `${hPos} ${v1} y ${v2} ${ctx}.`;
+        h0 = `${hNeg} ${v1} y ${v2} ${ctx}.`;
+        h1 = hg;
+        pe = dims.map((d, i) => `PE${i+1}: ${q1}la dimensión ${d} de ${v1}${q2}${v2} ${ctx}?`);
+        oe = dims.map((d, i) => `OE${i+1}: ${verb}la dimensión ${d} de ${v1} y ${v2} ${ctx}.`);
+        he = dims.map((d, i) => `HE${i+1}: ${hPos} la dimensión ${d} de ${v1} y ${v2} ${ctx}.`);
+      }
+
+      document.getElementById('out-problemas').textContent = `PG: ${pg}` + (pe.length ? `\n\n${pe.join('\n')}` : '');
+      document.getElementById('out-objetivos').textContent = `OG: ${og}` + (oe.length ? `\n\n${oe.join('\n')}` : '');
+      document.getElementById('out-hipotesis').textContent = `HG (H1): ${h1}\nH0: ${h0}` + (he.length ? `\n\n${he.join('\n')}` : '');
+      document.getElementById('estilo-result').textContent = 'Estilo seleccionado: ' + styleNames[estilo];
+      document.getElementById('matriz-resultados').style.display = 'block';
+    }
+
+    function generarTitulos() {
+      const nivel = document.getElementById('nivel').value;
+      const v1Raw = document.getElementById('v1').value.trim();
+      const v2 = document.getElementById('v2').value.trim() || '[Variable dependiente]';
+      const pob = document.getElementById('poblacion').value.trim();
+      const org = document.getElementById('organizacion').value.trim();
+      const ciudad = document.getElementById('ciudad').value.trim();
+      const anio = document.getElementById('anio').value.trim();
+      const orientacion = document.getElementById('tipo-titulo').value;
+      const contexto = document.getElementById('incluir-contexto').value;
+      const vis = v1Raw.split(',').map(x => x.trim()).filter(Boolean);
+      const v1 = vis[0] || '[Variable 1]';
+
+      let alternativas = [];
+      if (nivel === 'explicativo') {
+        alternativas = [`Influencia de ${v1} en ${v2}`, `Efecto de ${v1} sobre ${v2}`];
+      } else if (nivel === 'multivariado') {
+        const lista = listarConY(vis.length ? vis : ['[VI 1]', '[VI 2]']);
+        alternativas = [`${lista} y su influencia en ${v2}`, `Efecto conjunto de ${lista} sobre ${v2}`];
+      } else if (nivel === 'comparativo') {
+        alternativas = [`Diferencias en ${v2} según ${v1}`, `Comparación de ${v2} según ${v1}`];
+      } else {
+        alternativas = [`Relación entre ${v1} y ${v2}`, `Asociación entre ${v1} y ${v2}`];
+      }
+
+      const loc = [org, ciudad, anio].filter(Boolean).join(', ');
+      let titulos = alternativas.map(t => {
+        const partes = [t];
+        if (contexto === 'completo' && pob) partes.push(`en ${pob}`);
+        if (contexto !== 'no' && loc) partes.push(`en ${loc}`);
+        return partes.join(' ') + '.';
+      });
+
+      if (orientacion === 'academico' || orientacion === 'contextual') titulos = [titulos[0]];
+      document.getElementById('out-titulos').textContent = titulos.map((t, i) => `TÍTULO ${i+1}: ${t}`).join('\n\n');
+      document.getElementById('titulos-resultados').style.display = 'block';
+    }
+
+    function formatGroup(raw) {
+      const items = raw.split(',').map(s => s.trim()).filter(Boolean);
+      if (!items.length) return '';
+      return '(' + items.map(t => (t.includes(' ') ? `"${t}"` : t)).join(' OR ') + ')';
+    }
+
+    function generarEcuaciones() {
+      const g1 = formatGroup(document.getElementById('kw-v1').value);
+      const g2 = formatGroup(document.getElementById('kw-v2').value);
+      const g3 = formatGroup(document.getElementById('kw-ctx').value);
+      const y1 = parseInt(document.getElementById('year-from').value, 10) || 2020;
+      const y2 = parseInt(document.getElementById('year-to').value, 10) || 2026;
+      const groups = [g1, g2, g3].filter(Boolean);
+      if (!groups.length) return;
+      const base = groups.join(' AND ');
+      document.getElementById('eq-scopus').textContent = `TITLE-ABS-KEY ( ${base} ) AND PUBYEAR > ${y1 - 1} AND PUBYEAR < ${y2 + 1}`;
+      document.getElementById('eq-sd').textContent = `${base}  [Filtrar por años: ${y1}–${y2}]`;
+      document.getElementById('eq-wos').textContent = `TS=(${base}) AND PY=(${y1}-${y2})`;
+      document.getElementById('eq-scielo').textContent = `(${base}) AND year_cluster:[${y1} TO ${y2}]`;
+      document.getElementById('ecuaciones-resultados').style.display = 'block';
+    }
+
+    function generarTodo() {
+      generarMatriz();
+      generarTitulos();
+      generarEcuaciones();
+    }
+
+    function copiarTodo() {
+      generarTodo();
+      const texto = [
+        'MATRIZ',
+        document.getElementById('out-problemas').textContent,
+        document.getElementById('out-objetivos').textContent,
+        document.getElementById('out-hipotesis').textContent,
+        '\nTÍTULOS',
+        document.getElementById('out-titulos').textContent,
+        '\nECUACIONES',
+        'Scopus: ' + document.getElementById('eq-scopus').textContent,
+        'WoS: ' + document.getElementById('eq-wos').textContent
+      ].join('\n\n');
+      navigator.clipboard.writeText(texto).then(() => showToast('¡Todo copiado!'));
+    }
+
+    function cargarEjemplo() {
+      document.getElementById('nivel').value = 'correlacional';
+      actualizarLabelsNivel();
+      document.getElementById('poblacion').value = 'clientes de tiendas minoristas';
+      document.getElementById('organizacion').value = 'VLTN Sneaker Store';
+      document.getElementById('ciudad').value = 'Huaraz';
+      document.getElementById('v1').value = 'calidad de servicio';
+      document.getElementById('v2').value = 'satisfacción del cliente';
+      document.getElementById('anio').value = '2026';
+      document.getElementById('dimensiones').value = 'fiabilidad, capacidad de respuesta, empatía';
+      document.getElementById('kw-v1').value = 'service quality, calidad de servicio';
+      document.getElementById('kw-v2').value = 'customer satisfaction, satisfacción del cliente';
+      document.getElementById('kw-ctx').value = 'Peru, retail';
+      generarTodo();
+    }
+
+    document.querySelectorAll('input[name="estilo"], #v1, #v2, #poblacion, #organizacion, #ciudad, #anio, #nivel').forEach(el => {
+      el.addEventListener('input', refreshPreview);
+      el.addEventListener('change', refreshPreview);
+    });
+    document.getElementById('compare-btn').addEventListener('click', function () {
+      const panel = document.getElementById('style-compare');
+      panel.hidden = !panel.hidden;
+      this.textContent = panel.hidden ? 'Comparar estilos' : 'Cerrar comparación';
+      this.setAttribute('aria-expanded', String(!panel.hidden));
+      refreshPreview();
+    });
+    refreshPreview();
+  </script>
+</body>
+</html>
